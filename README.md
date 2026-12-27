@@ -31,7 +31,7 @@ Six imagined railways in one place to explore, every one with stations in 3D. Ev
 | Click a line and fly there | Malaysia, day and night |
 |---|---|
 | ![Clouds roll in, a train bursts out of them, and the next page appears](docs/gif/flight.gif) | ![The map zooms out from the west coast to all of Malaysia, then night falls](docs/gif/malaysia.gif) |
-| **KBK, from Kuching to Kota Kinabalu** | **LRT Elmina, down through the park** |
+| **KBK, across Sarawak and Sabah** | **LRT Elmina, down through the park** |
 | ![The KBK line drawing itself across Sarawak and Sabah](docs/gif/kbk.gif) | ![The view sinks from a playground to a train platform below it](docs/gif/elmina.gif) |
 
 Plain HTML, CSS and JavaScript, served by Vercel. There is no framework and no build step: edit a file, push to `main`, and the site updates in a minute or two.
@@ -66,7 +66,7 @@ The idea is still the same. Almost everything else has been rebuilt since.
 
 ## Version history
 
-**Current version: 3.17.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
+**Current version: 3.18.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
 
 ### Early versions (1.x): KTM Selat, station by station
 
@@ -133,6 +133,7 @@ Every line on one site. The front page began as a drawn platform and became a 3D
 | **3.15** | 27 Dec | **Sound on by default.** Music starts with the first press anywhere, and every visit begins with sound again. | `46b373c` |
 | **3.16** | 27 Dec | **Every saucer is full.** The station ride waits until all its stations are loaded, and nine KBK stops got their first design. KLIA has its whole airport behind it. The tram's last stop is now Kota Lama, with a new recording. | `c4dcd4c` |
 | **3.17** | 27 Dec | **Not just a daydream.** A new page of studies and news, with a link for every number, what is on record for each line, and what goes against us. | `b14a632` |
+| **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `soon` |
 
 Tried and dropped along the way (still in git history): the globe, the fall from orbit, the drawn platform, a scroll through the four building phases, and a hand-drawn map that lost to the real satellite one. The design sheets are on the site, under *Early concepts*.
 
@@ -167,6 +168,10 @@ KTM Selat and KBK side by side. Drag to move, scroll or pinch to zoom. Go close 
 ### KBK, Keretapi Bayu Kenyalang (`ktmkbk.html#kbk`)
 
 The peninsula has KTM, so Sabah and Sarawak get KBK. It runs from Kuching to Beaufort, then joins the Sabah State Railway, which is real and running. The route follows the towns in the 2026 Trans-Borneo Railway study. The name, the stations and the join are ours.
+
+At Tenom you change for the east line, like at Gemas on the peninsula: Keningau, Kalabakan, Tawau, Kunak, Lahad Datu, Kinabatangan and Sandakan, with a branch to Semporna. That part is our own idea, and no study backs it.
+
+![Nine stations of the east line, from Tenom to Sandakan](concepts/kbk-east.jpg)
 
 Bayu is the wind, for Sabah, the land below the wind. Kenyalang is the hornbill, for Sarawak, the land of the hornbills.
 
