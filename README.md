@@ -66,7 +66,7 @@ The idea is still the same. Almost everything else has been rebuilt since.
 
 ## Version history
 
-**Current version: 3.18.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
+**Current version: 3.19.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
 
 ### Early versions (1.x): KTM Selat, station by station
 
@@ -134,6 +134,7 @@ Every line on one site. The front page began as a drawn platform and became a 3D
 | **3.16** | 27 Dec | **Every saucer is full.** The station ride waits until all its stations are loaded, and nine KBK stops got their first design. KLIA has its whole airport behind it. The tram's last stop is now Kota Lama, with a new recording. | `c4dcd4c` |
 | **3.17** | 27 Dec | **Not just a daydream.** A new page of studies and news, with a link for every number, what is on record for each line, and what goes against us. | `b14a632` |
 | **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `592b81e` |
+| **3.19** | 27 Dec | **All 19 KBK stations.** The last eight are in 3D: Kuching's golden roof, Sarikei's giant pineapple, Miri's oil well, Sibu's express boats and more, each with its own announcement. The wishlist and the studies page get icons of their own. | `COMMIT` |
 
 Tried and dropped along the way (still in git history): the globe, the fall from orbit, the drawn platform, a scroll through the four building phases, and a hand-drawn map that lost to the real satellite one. The design sheets are on the site, under *Early concepts*.
 
@@ -167,7 +168,7 @@ KTM Selat and KBK side by side. Drag to move, scroll or pinch to zoom. Go close 
 
 ### KBK, Keretapi Bayu Kenyalang (`ktmkbk.html#kbk`)
 
-The peninsula has KTM, so Sabah and Sarawak get KBK. It runs from Kuching to Beaufort, then joins the Sabah State Railway, which is real and running. The route follows the towns in the 2026 Trans-Borneo Railway study. The name, the stations and the join are ours.
+The peninsula has KTM, so Sabah and Sarawak get KBK. It runs from Kuching to Beaufort, then joins the Sabah State Railway, which is real and running. The route follows the towns in the 2026 Trans-Borneo Railway study. The name, the stations and the join are ours. All 19 stations are in 3D.
 
 At Tenom you change for the east line, like at Gemas on the peninsula: Keningau, Kalabakan, Tawau, Kunak, Lahad Datu, Kinabatangan and Sandakan, with a branch to Semporna. That part is our own idea, and no study backs it.
 

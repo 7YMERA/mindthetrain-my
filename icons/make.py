@@ -20,4 +20,12 @@ P='#5b2482';L='#a8d03f'
 v['elmina']=svg(P,f'<g fill="{L}"><circle cx="17" cy="42" r="14"/><circle cx="32" cy="25" r="16"/><circle cx="52" cy="20" r="16"/><circle cx="71" cy="27" r="15"/><circle cx="84" cy="43" r="13"/><rect x="17" y="30" width="66" height="26"/></g><path d="M14.500 50V84M85.500 50V84" stroke="{L}" stroke-width="6.500"/><path d="M50 34V19M39 34L30 24M61 34L70 24" stroke="{P}" stroke-width="3" stroke-linecap="round"/>'+halo(P)+train(P)+base)
 M='#d42b67';T='#10434c'
 v['putrajaya']=svg(M,f'<g stroke="#ffd3e2" fill="none"><path d="M15 12V88M85 12V88" stroke-width="7" stroke-linecap="round"/><path d="M15 15Q50 46 85 15M15 15L-4 40M85 15L104 40" stroke-width="3.600"/></g>'+halo(M,37)+train(T,'#8dc63f',37)+f'<path d="M42 75Q42 70 50 70T58 75V95H42Z" fill="{T}"/><path d="M8 92H38M62 92H92" stroke="{W}" stroke-width="4.200" stroke-linecap="round"/>')
+# not lines, so no train: a newspaper with a chart in it, and a list with a star
+I='#1c3163';S='#9db3dd'
+v['studies']=svg(I,f'<path d="M70 30H88V80Q88 88 80 88H66Z" fill="{S}"/><path d="M12 14H74V80Q74 88 82 88H20Q12 88 12 80Z" fill="{W}"/><rect x="20" y="22" width="46" height="11" rx="1.500" fill="{I}"/><rect x="20" y="40" width="26" height="25" rx="1.500" fill="{Y}"/><path d="M25 60V54M33 60V49M41 60V44" stroke="{I}" stroke-width="5"/><path d="M52 43H66M52 52.500H66M52 62H66M20 73H66M20 80H54" stroke="{I}" stroke-width="4"/>')
+O='#d9691e';DO='#7a3206'
+def star(x,y,r,c,o): 
+    import math; p=' '.join(f'{x+math.sin(i*math.pi/5)*(r if i%2==0 else r*.48):.2f},{y-math.cos(i*math.pi/5)*(r if i%2==0 else r*.48):.2f}' for i in range(10)); return f'<polygon points="{p}" fill="{c}" stroke="{o}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>'
+tick=lambda y:f'<path d="M25 {y}L30 {y+5}L39 {y-5}" fill="none" stroke="{O}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 {y}H68" stroke="{DO}" stroke-width="5" stroke-linecap="round"/>'
+v['wishlist']=svg(O,f'<rect x="15" y="17" width="63" height="73" rx="7" fill="{W}"/><rect x="32" y="9" width="29" height="16" rx="5" fill="{DO}"/>'+tick(38)+tick(54)+f'<path d="M27 71H39" stroke="{DO}" stroke-width="5" stroke-linecap="round"/>'+star(70,70,22,Y,O))
 for k,x in v.items(): open(f'{H0}/{k}.svg','w').write(x)
