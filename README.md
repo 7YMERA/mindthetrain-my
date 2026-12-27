@@ -133,7 +133,7 @@ Every line on one site. The front page began as a drawn platform and became a 3D
 | **3.15** | 27 Dec | **Sound on by default.** Music starts with the first press anywhere, and every visit begins with sound again. | `46b373c` |
 | **3.16** | 27 Dec | **Every saucer is full.** The station ride waits until all its stations are loaded, and nine KBK stops got their first design. KLIA has its whole airport behind it. The tram's last stop is now Kota Lama, with a new recording. | `c4dcd4c` |
 | **3.17** | 27 Dec | **Not just a daydream.** A new page of studies and news, with a link for every number, what is on record for each line, and what goes against us. | `b14a632` |
-| **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `soon` |
+| **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `592b81e` |
 
 Tried and dropped along the way (still in git history): the globe, the fall from orbit, the drawn platform, a scroll through the four building phases, and a hand-drawn map that lost to the real satellite one. The design sheets are on the site, under *Early concepts*.
 
