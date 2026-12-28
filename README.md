@@ -16,7 +16,7 @@ The big four: **Mind the Train** · [KakiLima](https://kakilima-my.vercel.app), 
 
 ### Watch the trailer
 
-[![Port Dickson station by the sea, with a train at the platform](trailer/poster.jpg)](https://mindthetrain-my.vercel.app/#trailer)
+[![A yellow train above the clouds passes a giant Mind the Train warning sign](trailer/poster.jpg)](https://mindthetrain-my.vercel.app/#trailer)
 
 *Click the picture for the trailer: 40 seconds, with sound. The file itself is [here](trailer/mind-the-train.mp4).*
 
