@@ -75,18 +75,60 @@ function kvReach(nodes,start,timed){
  }
  return {dist,direct};
 }
-function setupDiagram(data,openLine){
+function setupDiagram(data,openLine,onFocus){
  const $=id=>document.getElementById(id),svg=$('diagram');
- let graph,start,timed=false,cx=905,cy=910,scale=1.14,moved=false;
+ let scene,full,focused,graph,start,timed=false,cx=905,cy=910,scale=1.14,moved=false;
  function view(){
    const w=svg.clientWidth/scale,h=svg.clientHeight/scale;
-   cx=Math.max(100,Math.min(1530,cx));cy=Math.max(360,Math.min(1740,cy));
+   cx=Math.max(-600,Math.min(3000,cx));cy=Math.max(-700,Math.min(2350,cy));
+   svg.classList.toggle('overview',scale<.53&&!focused&&scene==='today');
    svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
-   svg.classList.toggle('far',scale<.8);
+   svg.classList.toggle('far',scale<.8&&!focused&&scene==='today');
  }
- function zoom(z){scale=Math.max(.15,Math.min(5,z));view()}
- $('centre').onclick=()=>{cx=910;cy=910;zoom(1.18)};
- $('whole').onclick=()=>{cx=810;cy=1050;zoom(Math.min(svg.clientWidth/1650,svg.clientHeight/1500))};
+ function zoom(z){scale=Math.max(.06,Math.min(5,z));view()}
+ function fit(){
+   const pts=[...graph.nodes.values()],xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+   cx=(Math.min(...xs)+Math.max(...xs))/2;cy=(Math.min(...ys)+Math.max(...ys))/2;
+   zoom(Math.min(1.65,svg.clientWidth/(Math.max(...xs)-Math.min(...xs)+280),svg.clientHeight/(Math.max(...ys)-Math.min(...ys)+100)));
+ }
+ $('centre').onclick=()=>{show('today');cx=910;cy=910;zoom(1.18)};
+ $('whole').onclick=()=>show(scene);
+ $('spine').onclick=()=>focus('west');
+ function show(group){
+   scene=group;focused=null;start=null;timed=false;
+   $('jump').value='';$('kvFind').value='';
+   for(const id of ['centre','ringLabel','spine'])$(id).hidden=scene!=='today';
+   $('byTime').hidden=scene==='plan';
+   $('noChange').textContent=scene==='plan'?'Same corridor':'Direct';
+   $('duration').max=scene==='today'?1200:960;
+   $('kvFoot').textContent=scene==='today'?'Zoom in for local stops. Dashed lines mark projects. Includes Sunway BRT. Direct and timed results use available service patterns only. MRT3 is optional and simulated.':scene==='plan'?'RFN4 · 2020. Select a place to trace its proposed corridors. No timetable is assumed.':'Select a stop to explore Alif’s concepts. Timings are simulated. Separate lines connect only at shared stops.';
+   graph=full=nationalGraph(data,scene,$('ring').checked);
+   draw();fit()
+ }
+ function focus(id){
+   const west=id==='west',routes=full.routes.filter(l=>l.id===id);
+   if(!west&&!routes.length)return;
+   const names=west?full.spine:routes[0].names;
+   onFocus(west?'southETS':id);
+   $('jump').value=west?'':id;
+   const title=west?'JB Sentral ↔ Padang Besar':id==='KTMB-ETS'?'ETS · Padang Besar ↔ KL Sentral':routes[0].n;
+   focused={id,title};start=null;timed=false;$('kvFind').value='';
+   const cols=Math.ceil(names.length/17),size=Math.ceil(names.length/cols),nodes=new Map();
+   names.forEach((name,i)=>{
+     const col=Math.floor(i/size),j=i%size,v=full.nodes.get(name);
+     nodes.set(name,{...v,x:300+col*232,y:420+34*(col%2?size-j-1:j)});
+   });
+   graph={nodes,walks:[],routes:[{...routes[0],id,names,c:west?'#aa2761':routes[0].c}]};
+   if(id==='KTMB-ETS'){
+     const junction=nodes.get('Bukit Mertajam');
+     for(const [i,name] of routes[1].names.slice(0,2).entries()){
+       nodes.set(name,{...full.nodes.get(name),x:junction.x-200+i*85,y:junction.y-68+i*34});
+     }
+     graph.routes.push({...routes[1],names:routes[1].names.slice(0,3)});
+   }
+   $('kvFoot').textContent=west?'West Coast corridor · combined station sequence. Individual trains skip stops and a change may be needed. Select Full network to return.':(routes[0].status||routes[0].note||title)+' · Select Full network to return.';
+   draw();fit();
+ }
  $('plus').onclick=()=>zoom(scale*1.45);$('minus').onclick=()=>zoom(scale/1.45);
  new ResizeObserver(view).observe(svg);
  const pointers=new Map();
@@ -110,18 +152,29 @@ function setupDiagram(data,openLine){
  }
  function paint(){
    const {nodes,segments}=graph,source=nodes.get(start),max=+$('duration').value;
-   const {dist,direct}=source?kvReach(nodes,start,timed):{};
+   const corridor=scene==='plan'||!!focused||source?.lines.every(l=>l.status);
+   if(corridor)timed=false;
+   const {dist,direct}=source?kvReach(full.nodes,start,timed):{};
+   const connected=new Set(source?.lines.flatMap(l=>l.names));
+   if(source&&corridor&&!timed){
+     dist.clear();direct.clear();
+     for(const l of source.lines)direct.add(l.id);
+     if(focused)direct.add(focused.id);
+     for(const n of nodes.keys())if(focused||connected.has(n))dist.set(n,0);
+   }
+   $('byTime').hidden=!!corridor;
+   $('noChange').textContent=corridor?'On this corridor':'Direct';
    const active=n=>!source||dist.has(n)&&(!timed||dist.get(n)<=max);
    let count=0;
    nodes.forEach(v=>{
      const on=active(v.name);if(on)count++;
      v.el.classList.toggle('dim',!on);v.el.classList.toggle('chosen',v===source);
-     v.tip.textContent=v.name+(source&&on?' · '+Math.round(dist.get(v.name))+' min':'');
+     v.tip.textContent=v.name+(source&&on&&!corridor?' · '+Math.round(dist.get(v.name))+' min':'');
    });
    for(const [e,a,b,l] of segments)e.classList.toggle('dim',!!source&&(!active(a)||!active(b)||!timed&&!direct.has(l)));
    $('kvModes').hidden=$('clearKV').hidden=!source;
-   $('kvTitle').textContent=start||'Pick any station';
-   $('kvInfo').textContent=source?(count-1)+(timed?' stops within ~'+max+' min':' direct destinations'):'Tap a dot or name to see direct connections.';
+   $('kvTitle').textContent=start||focused?.title||'Pick any station';
+   $('kvInfo').textContent=source?(source.lines.every(l=>l.status)?source.lines[0].status:corridor?(focused?'Stop '+([...nodes.keys()].indexOf(start)+1)+' of '+nodes.size:(count-1)+' places on linked corridors'):(count-1)+(timed?' stops within ~'+max+' min':' direct destinations with data')):nodes.size+' stops · Tap a station or line.';
    $('duration').hidden=!timed;
    $('noChange').setAttribute('aria-pressed',!timed);$('byTime').setAttribute('aria-pressed',timed);
    $('badges').replaceChildren();
@@ -133,7 +186,7 @@ function setupDiagram(data,openLine){
    }
  }
  function draw(){
-   graph=kvNetwork(data,$('ring').checked);
+
    const {nodes,routes,walks}=graph;graph.segments=[];
    svg.replaceChildren();$('kvOptions').replaceChildren();
    function el(tag,attrs,parent=svg){
@@ -144,8 +197,12 @@ function setupDiagram(data,openLine){
      const p=nodes.get(a),q=nodes.get(b),dx=q.x-p.x,dy=q.y-p.y;
      const step=Math.min(Math.abs(dx),Math.abs(dy));
      const mid=Math.abs(dx)>Math.abs(dy)?[q.x-Math.sign(dx)*step,p.y]:[p.x,q.y-Math.sign(dy)*step];
-     const ring=l?.id==='MRT3',offset=l?.id==='RapidKL-PH'&&p.lines.some(v=>v.id==='RapidKL-AG')?5:l?.id==='KTMB-KA15_KD19'&&p.lines.some(v=>v.id==='KTMB-KC05_KB18')?-5:0;
-     const e=el('path',{d:'M'+p.x+' '+p.y+(ring||!l?'':' L'+mid.join(' '))+' L'+q.x+' '+q.y,transform:'translate('+offset+' '+offset+')',fill:'none',stroke:l?.c||'#929b9f','stroke-width':ring?6:l?4:2,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':ring?'7 5':l?'none':'3 4'});
+     const ring=l?.id==='MRT3',offset=focused?0:l?.id==='KTMB-ERT'?6:l?.id==='KTMB-ETS'?-6:l?.id==='southETS'?5:l?.id==='KTMB-100_9000'?5:l?.id==='RapidKL-PH'&&p.lines.some(v=>v.id==='RapidKL-AG')?5:l?.id==='KTMB-KA15_KD19'&&p.lines.some(v=>v.id==='KTMB-KC05_KB18')?-5:0;
+     const e=el('path',{d:'M'+p.x+' '+p.y+(ring||!l?'':' L'+mid.join(' '))+' L'+q.x+' '+q.y,transform:'translate('+offset+' '+offset+')',fill:'none',stroke:l?.c||'#929b9f','stroke-width':ring?6:l?4:2,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':ring||l?.status?'7 5':l?'none':'3 4'});
+     if(l&&!focused&&l.id!=='MRT3'){
+       e.style.cursor='pointer';e.onclick=()=>{if(!moved)focus(l.id)};
+       el('title',{},e).textContent=l.n;
+     }
      graph.segments.push([e,a,b,l?.id]);
    }
    walks.forEach(([a,b])=>segment(a,b));
@@ -154,12 +211,14 @@ function setupDiagram(data,openLine){
      for(let i=1;i<ns.length;i++)segment(ns[i-1],ns[i],l);
      if(l.id==='MRT3')segment(ns.at(-1),ns[0],l);
    }
+   for(const name of nodes.keys())$('kvOptions').append(new Option(name,name));
    const boxes=[...nodes.values()].map(({x,y})=>[x-7,y-7,x+7,y+7]);
    const ctx=document.createElement('canvas').getContext('2d');
    for(const v of [...nodes.values()].sort((a,b)=>b.lines.length-a.lines.length)){
      const {x,y,name,lines}=v,hub=lines.length>1,major=hub||lines.some(l=>l.names[0]===name||l.names.at(-1)===name);
-     $('kvOptions').append(new Option(name,name));
+     
      const g=v.el=el('g',{class:major?'node major':'node',role:'button',tabindex:0,'aria-label':name});
+     if(['JB Sentral','Padang Besar','Butterworth','Ipoh','KL Sentral','Gemas','Tumpat','Kota Bharu','Tanjung Aru','KOMTAR','Woodlands','Tenom','Terminal Bersepadu Gombak','Kuantan Port City','Kuala Lipis','Kuala Terengganu','Port Klang','Ayer Keroh'].includes(name))g.classList.toggle('anchor',true);
      v.tip=el('title',{},g);
      el('circle',{cx:x,cy:y,r:11,fill:'transparent'},g);
      el('circle',{cx:x,cy:y,r:hub?6:3.7,stroke:hub?'#193347':lines[0].c,'stroke-width':2.4,fill:'white',class:'dot'},g);
@@ -167,19 +226,24 @@ function setupDiagram(data,openLine){
      const w=ctx.measureText(name).width+5;
      let pos;
      for(const gap of [11,25,40,56,73]){
-       pos=[[x+gap,y],[x-gap-w,y],[x-w/2,y-gap-4],[x-w/2,y+gap+4],[x+9,y-gap-4],[x-9-w,y+gap+4],[x+9,y+gap+4],[x-9-w,y-gap-4]].find(([a,b])=>a>0&&a+w<1630&&!boxes.some(([l,t,r,d])=>a<r&&a+w>l&&b+8>t&&b-8<d));
+       pos=[[x+gap,y],[x-gap-w,y],[x-w/2,y-gap-4],[x-w/2,y+gap+4],[x+9,y-gap-4],[x-9-w,y+gap+4],[x+9,y+gap+4],[x-9-w,y-gap-4]].find(([a,b])=>!boxes.some(([l,t,r,d])=>a<r&&a+w>l&&b+8>t&&b-8<d));
        if(pos)break;
      }
      const [a,b]=pos||[x+10,y];boxes.push([a,b-8,a+w,b+8]);
      if(Math.hypot(Math.max(0,a-x,x-a-w),y-b)>21)el('line',{x1:x,y1:y,x2:Math.max(a,Math.min(x,a+w)),y2:b,stroke:'#839298'},g);
-     el('text',{x:a+2,y:b+4},g).textContent=name;
-     g.onclick=()=>{if(!moved)select(name,scale<.8)};
+     el('text',{x:a+2,y:b+4,class:'detail'},g).textContent=name;
+     if(scene==='today'&&!focused){
+       const left=['Butterworth','KL Sentral','KOMTAR','Gemas','JB Sentral','Woodlands','Kuala Lipis','Tanjung Aru','Tenom'].includes(name);
+       const label=el('text',{x:x+(left?-28:28),y:y+14,'text-anchor':left?'end':'start',class:'place'},g);
+       label.textContent=name==='Terminal Bersepadu Gombak'?'Gombak':name;
+     }
+     g.onclick=()=>{if(!moved)select(name,scale<.65)};
      g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(name,true)}};
    }
    if(!nodes.has(start))start=null;paint();view();
  }
- $('ring').onchange=draw;$('clearKV').onclick=()=>select(null);
+ $('ring').onchange=()=>show('today');$('clearKV').onclick=()=>select(null);
  $('kvFind').oninput=e=>{const n=[...graph.nodes.keys()].find(k=>k.toLowerCase()===e.target.value.toLowerCase());if(n)select(n,true);else if(!e.target.value)select(null)};
  $('duration').oninput=paint;$('byTime').onclick=()=>{timed=true;paint()};$('noChange').onclick=()=>{timed=false;paint()};
- draw();
+ return {show,focus};
 }

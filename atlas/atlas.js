@@ -6,7 +6,7 @@ const edition=new URLSearchParams(location.search).get('edition');
 const cutoff=Date.parse('2027-01-01T00:00:00+08:00');
 const january=edition==='jan'||(edition!=='dec'&&Date.now()>=cutoff);
 if(!january&&edition!=='dec'&&cutoff-Date.now()<2147483000)setTimeout(()=>location.reload(),cutoff-Date.now()+500);
-updateServices(data,january);projects(data);
+updateServices(data,january);projects(data);fixNorth(data);
 const {stations:S,lines:L,patterns:P,outline:O}=data,byId=Object.fromEntries(L.map(l=>[l.id,l])),members={};for(const l of L)for(const id of l.stops)(members[id]??=[]).push(l);
 const groups=new Set(['today']),excluded=new Set(),isolated={value:null};let origin=null,mode='network',limit=120,region='my',view,filtered=[],reached=new Map(),direct=new Set(),shown=30;
 const bounds={my:[98.8,0.7,120.4,7.6],west:[99.4,0.9,104.8,7.0],kl:[101.25,2.65,101.95,3.37],east:[109.4,0.75,119.8,7.45]},regionNames={my:'Malaysia',west:'Peninsular Malaysia',kl:'Klang Valley',east:'Sabah & Sarawak'};
@@ -138,7 +138,7 @@ function viewMode(kind){
  const diagram=kind==='schematic';
  $('kv').hidden=!diagram;$('legacy').hidden=diagram;
  for(const id of ['schematic','national','lineView'])$(id).setAttribute('aria-pressed',id===kind);
- if(!diagram)switchView(kind==='national');
+ if(!diagram){switchView(kind==='national');update()}else diagramView.show(current.group==='feeder'?'today':current.group);
  sync();
 }
 function sync(){
@@ -149,12 +149,12 @@ function sync(){
  if(groups.has('plan'))labels.push('RFN4 · historical government proposals, 2020');
  if(groups.has('imagine'))labels.push('Alif’s concepts · simulated');
  if(groups.has('feeder'))labels.push('Sunway BRT');
- $('caption').textContent=$('kv').hidden?labels.join(' / '):'Klang Valley · schematic. Choose Malaysia map for national projects, including Penang and Johor.';
+ $('caption').textContent=$('kv').hidden?labels.join(' / '):({today:'Malaysia · All mapped lines. Select a line to see its stops, or zoom into a region.',plan:'Government masterplan · RFN4 historical proposals. Connections show corridors only.',imagine:'Alif’s plan · Proposed networks in Peninsular Malaysia and Borneo. Travel times are simulated.'}[current.group]||'Malaysia');
  for(const g of choice.children)g.hidden=!groups.has(g.firstElementChild?byId[g.firstElementChild.value].group:'');
- $('jump').replaceChildren(new Option('Jump to a line…',''));
- for(const l of [...L].sort((a,b)=>Number(!!b.status)-Number(!!a.status)))if(groups.has(l.group))$('jump').append(new Option(l.n,l.id));
+ $('jump').replaceChildren(new Option($('kv').hidden?'Jump to a line…':'Focus a line…',''));
+ for(const l of [...L].sort((a,b)=>Number(!!b.status)-Number(!!a.status)))if(groups.has(l.group)||(!$('kv').hidden&&groups.has('today')&&l.group==='feeder'))$('jump').append(new Option(l.n,l.id));
 }
-function preset(group,kind='national',id){
+function preset(group,kind='schematic',id){
  groups.clear();groups.add(group);excluded.clear();isolated.value=null;
  document.querySelectorAll('[data-group]').forEach(e=>e.checked=groups.has(e.dataset.group));
  origin=null;input.value='';mode='network';
@@ -164,21 +164,26 @@ function preset(group,kind='national',id){
  if(!id&&kind==='national')fit(group==='plan'?'west':'my');
 }
 function openRoute(id,station){
- const l=byId[id];preset(l.group,l.status?'national':'lineView',id);
- if(station)selectStation(station,true);
+ const l=byId[id];preset(l.group,'lineView',id);
+ if(station&&!l.status&&l.group!=='plan')selectStation(station,true);
  $('topAtlas').scrollIntoView();
 }
 sceneButtons.forEach(b=>b.onclick=()=>preset(b.dataset.scene));
 $('national').onclick=()=>{viewMode('national');fit('my')};
 $('lineView').onclick=()=>viewMode('lineView');
-$('schematic').onclick=()=>preset('today','schematic','RapidKL-KGL');
-$('jump').onchange=e=>{if(e.target.value)openRoute(e.target.value)};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openRoute(b.dataset.go));
+$('schematic').onclick=()=>preset(current.group==='feeder'?'today':current.group);
+$('jump').onchange=e=>{if(!e.target.value)return;const id=e.target.value;if($('kv').hidden)openRoute(id);else diagramView.focus(id)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const id=b.dataset.go;if($('kv').hidden||!groups.has('today'))preset('today','schematic',id);current=byId[id];choice.value=id;variant=0;flipped=false;diagramView.focus(id);$('topAtlas').scrollIntoView()});
 $('showPlan').onclick=()=>{preset('plan');$('topAtlas').scrollIntoView()};
 $('asOf').textContent='As of '+(january?'01/01/2027':'31/12/2026');
 $('status').textContent=january?'Pasir Gudang branch temporarily suspended from 01/01/2027':'Pasir Gudang branch scheduled to pause on 01/01/2027';
 for(const [el,id] of [['southPic','south'],['eastPic','KTMB-SH'],['ertPic','KTMB-ERT']])photo($(el),id);
-setupDiagram(data,openRoute);
-sync();
+const diagramView=setupDiagram(data,openRoute,id=>{
+ const l=byId[id];if(!l||!groups.has(l.group))return;
+ current=l;choice.value=id;variant=0;flipped=false;
+});
 $('loadState').textContent='Snapshot';choose(current);
+const params=new URLSearchParams(location.search),scene=params.get('network');
+preset(['plan','imagine'].includes(scene)?scene:'today');
+if(params.get('line')==='west'&&groups.has('today'))$('spine').onclick();
 })();

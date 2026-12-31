@@ -34,3 +34,15 @@
 #legacy .chooser{display:flex}
 #legacy .chooser select{max-width:100%}
 @media(max-width:720px){.journal{grid-template-columns:1fr}#reader{position:relative;inset:auto;width:100%;border:0;border-top:1px solid #ddd}#diagram{height:52svh;min-height:320px}#topAtlas button,#kv button,.bar select{font-size:12px;padding:7px}#scenes button{flex:1}#jump{width:100%}#tools button{font-size:20px}}
+#reader{position:relative;inset:auto;width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;border:0;border-radius:0;border-top:1px solid var(--line);box-shadow:none}
+#kvModes,#badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#badges{margin:0}
+#duration{width:150px}
+#diagram.overview .node:not(.anchor,.chosen) text{display:none}
+#diagram .place,#diagram.overview .detail{display:none}
+#diagram.overview .node.anchor .place,#diagram.overview .node.chosen .place{display:block;font:bold 43px Arial;stroke-width:9px}
+#diagram.overview .anchor .dot{r:16;stroke-width:6}
+#diagram.overview path{stroke-width:8}
+#diagram.overview .node.anchor{cursor:pointer}
+#diagram.overview .node:not(.anchor) .dot{r:5}
+#diagram.overview .node line{display:none}
