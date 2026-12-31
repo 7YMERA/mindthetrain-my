@@ -203,6 +203,12 @@ One satellite map with each new line marked as an official plan, something peopl
 
 ---
 
+## Rail Atlas (`atlas.html`)
+
+An independent flat map with published GTFS rail service patterns, station search, direct reachability, estimated travel times, CSV export and layers for the historical RFN4 corridors and Mind the Train concepts. The supplied RFN4 Plan 4-15 is displayed in full. The atlas uses a separate cartographic theme but shares this site's navigation.
+
+The atlas datasets are dated snapshots, not live schedules. `atlas/build-data.py` regenerates `atlas/network.json` from the bundled GTFS snapshots and existing concept coordinates. See the Data & methodology section for assumptions, coverage and attribution.
+
 ## Run it
 
 ```

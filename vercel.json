@@ -67,6 +67,10 @@
     {
       "source": "/ipoh",
       "destination": "/ipoh.html"
+    },
+    {
+      "source": "/atlas",
+      "destination": "/atlas.html"
     }
   ],
   "headers": [
@@ -81,3 +85,4 @@
     }
   ]
 }
+
