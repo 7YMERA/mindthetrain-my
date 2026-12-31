@@ -2,6 +2,11 @@
 (async function(){
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', svg=$('map'), frame=$('mapFrame');
 let data;try{const r=await fetch('atlas/network.json');if(!r.ok)throw Error(r.status);data=await r.json()}catch(e){$('loadState').textContent='Data unavailable';$('analysisNote').textContent='The atlas dataset could not load. Try reloading.';return}
+const edition=new URLSearchParams(location.search).get('edition');
+const cutoff=Date.parse('2027-01-01T00:00:00+08:00');
+const january=edition==='jan'||(edition!=='dec'&&Date.now()>=cutoff);
+if(!january&&edition!=='dec'&&cutoff-Date.now()<2147483000)setTimeout(()=>location.reload(),cutoff-Date.now()+500);
+updateServices(data,january);projects(data);
 const {stations:S,lines:L,patterns:P,outline:O}=data,byId=Object.fromEntries(L.map(l=>[l.id,l])),members={};for(const l of L)for(const id of l.stops)(members[id]??=[]).push(l);
 const groups=new Set(['today']),excluded=new Set(),isolated={value:null};let origin=null,mode='network',limit=120,region='my',view,filtered=[],reached=new Map(),direct=new Set(),shown=30;
 const bounds={my:[98.8,0.7,120.4,7.6],west:[99.4,0.9,104.8,7.0],kl:[101.25,2.65,101.95,3.37],east:[109.4,0.75,119.8,7.45]},regionNames={my:'Malaysia',west:'Peninsular Malaysia',kl:'Klang Valley',east:'Sabah & Sarawak'};
@@ -12,7 +17,7 @@ for(const ring of O){const pts=[];for(let i=0;i<ring.length;i+=2)pts.push([ring[
 for(let lon=99;lon<=121;lon++)add($('graticule'),'path',{d:path([[0,lon],[8,lon]]),stroke:'#a7c0cc','stroke-opacity':.38,'stroke-width':.65,'vector-effect':'non-scaling-stroke'});
 for(let lat=0;lat<8;lat++)add($('graticule'),'path',{d:path([[lat,98],[lat,121]]),stroke:'#a7c0cc','stroke-opacity':.38,'stroke-width':.65,'vector-effect':'non-scaling-stroke'});
 const labelPoints=[['SOUTH CHINA SEA',4.65,107.2],['STRAIT OF MALACCA',3.3,99.9],['PENINSULAR MALAYSIA',6.95,103.2],['BORNEO',1.1,115.5]];
-const routeEls={};for(const l of L){const g=add($('routeLayer'),'g',{'data-line':l.id});routeEls[l.id]=g;for(const p of l.geometry)add(g,'path',{d:path(p),fill:'none',stroke:l.c,'stroke-width':2.3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':l.group==='plan'?'1 5':l.group==='imagine'?'7 5':l.group==='feeder'?'4 4':'none','vector-effect':'non-scaling-stroke'})}
+const routeEls={};for(const l of L){const g=add($('routeLayer'),'g',{'data-line':l.id});routeEls[l.id]=g;for(const p of l.geometry)add(g,'path',{d:path(p),fill:'none',stroke:l.c,'stroke-width':2.3,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':l.status?'6 4':l.group==='plan'?'1 5':l.group==='imagine'?'7 5':l.group==='feeder'?'4 4':'none','vector-effect':'non-scaling-stroke'})}
 const dotes={};for(const [id,s] of Object.entries(S)){const [x,y]=point(id);const e=add($('stationLayer'),'circle',{cx:x,cy:y,r:1.6,fill:'#fffef8',stroke:'#203d4a','stroke-width':1.15,'vector-effect':'non-scaling-stroke',class:'station-dot','data-id':id});dotes[id]=e;e.addEventListener('pointerenter',ev=>{if(!drag){const r=frame.getBoundingClientRect();$('hover').textContent=s.n;$('hover').style.left=Math.min(ev.clientX-r.left+12,r.width-165)+'px';$('hover').style.top=Math.max(5,ev.clientY-r.top-30)+'px';$('hover').hidden=false}});e.addEventListener('pointerleave',()=>{$('hover').hidden=true});e.addEventListener('click',ev=>{if(moved)return;ev.stopPropagation();selectStation(id,false)})}
 let current=byId['RapidKL-KGL'],mapMode=false,flipped=false,variant=0;
 const area=document.querySelector('.map-area'),choice=$('railChoice'),list=$('railList');
@@ -26,28 +31,34 @@ for(const group of Object.keys(names)){
 function sequences(){
  const seen=new Set(),seq=[];
  for(const p of P.filter(p=>p.l===current.id).sort((a,b)=>b.s.length-a.s.length)){
-  if(seen.has(p.s.join()))continue;
-  seen.add(p.s.join());seen.add([...p.s].reverse().join());seq.push(p.s)
+  if(!p.train&&seen.has(p.s.join()))continue;
+  seen.add(p.s.join());seen.add([...p.s].reverse().join());seq.push(p.train?Object.assign([...p.s],{train:p.train}):p.s)
  }
  return seq.length?seq:[current.stops]
 }
 function drawStrip(){
+ if($('trainPic').dataset.id!==current.id){$('trainPic').dataset.id=current.id;photo($('trainPic'),current.id)}
  const seq=sequences(),ids=[...seq[variant]],sel=$('pattern');
  sel.hidden=seq.length<2;sel.replaceChildren();
- seq.forEach((s,i)=>sel.append(new Option((i+1)+'. '+S[s[0]].n+' → '+S[s.at(-1)].n+' · '+s.length+' stops',i)));
+ seq.forEach((s,i)=>sel.append(new Option((s.train||i+1)+'. '+S[s[0]].n+' → '+S[s.at(-1)].n+' · '+s.length+' stops',i)));
  sel.value=variant;if(flipped)ids.reverse();
- const trip=P.find(p=>p.l===current.id&&p.s.join()===ids.join());
+ const trip=seq[variant].train&&!flipped?P.find(p=>p.train===seq[variant].train):P.find(p=>p.l===current.id&&p.s.join()===ids.join());
  $('railName').textContent=current.n;
  $('routeType').textContent=names[current.group]+' / '+current.agency;
  $('ends').textContent=S[ids[0]].n+' → '+S[ids.at(-1)].n+' · '+ids.length+(current.group==='plan'?' places · historical sketch':' stops')+(trip?' · '+fmt(trip.t.at(-1))+(current.group==='imagine'?' simulated':' estimated'):' · sequence only');
  $('strip').style.setProperty('--rail',current.c);
+ if(current.source?.startsWith('KTMB ·'))$('ends').textContent+=' · '+current.source;
+ if(current.status)$('ends').textContent+=' · '+current.status+' · no passenger routing';
+ if(current.link?.startsWith('https://')){
+  const a=document.createElement('a');a.href=current.link;a.textContent=' · Source ↗';a.target='_blank';a.rel='noopener';$('ends').append(a)
+ }
  const old=list.scrollTop;list.replaceChildren();
  ids.forEach((id,i)=>{
   const row=document.createElement('div'),btn=document.createElement('button'),time=document.createElement('small'),dot=document.createElement('i'),links=document.createElement('div');
   const others=members[id].filter(l=>l!==current&&l.group!=='plan'&&current.group!=='plan'&&groups.has(l.group));
   row.className='stopRow'+(others.length?' hub':'')+(id===origin?' chosen':'');
   btn.className='railName';btn.setAttribute('aria-pressed',String(id===origin));
-  time.textContent=trip?Math.round(trip.t[i])+' min':String(i+1).padStart(2,'0');
+  time.textContent=trip?.times?trip.times.split(' ')[i].replace(/(..)(..)/,'$1:$2'):trip?Math.round(trip.t[i])+' min':String(i+1).padStart(2,'0');
   btn.append(time,dot,document.createTextNode(S[id].n.trim()));btn.onclick=()=>selectStation(id,false);
   links.className='transfer';
   for(const l of others){
@@ -93,7 +104,7 @@ let drag=null,moved=false;svg.addEventListener('pointerdown',e=>{if(e.button!==0
 const major=new Set(['kl sentral','ipoh','butterworth','padang besar','johor bahru','jb sentral','tumpat','gemas','kuching','tanjung aru','tenom','sandakan','kuantan','kota bharu','port klang','pelabuhan klang','putrajaya sentral','klia t1']);
 function active(id){return mode==='network'||!origin||reached.has(id)&&(mode==='direct'||reached.get(id)<=limit)}
 function paintStations(){if(!view||!mapMode)return;const [a,b,w,h]=view.box||[view.x,view.y,view.w,view.h],scale=w/Math.max(frame.clientWidth,1);$('labels').replaceChildren();$('waterLabels').replaceChildren();const used=[];for(const [n,lat,lon] of labelPoints){const [x,y]=project([lat,lon]);if(w>450)add($('waterLabels'),'text',{x,y,'font-size':10*scale,'text-anchor':'middle',fill:'#849da8','letter-spacing':2*scale},n)}
-for(const id of [...new Set([origin,...current.stops,...filtered])].filter(Boolean)){const e=dotes[id],on=current.stops.includes(id),ok=filtered.includes(id),sel=id===origin,hit=active(id);e.style.display=ok?'':'none';if(!ok)continue;const [x,y]=point(id);e.setAttribute('r',scale*(sel?6:on?3.6:w>350?1.4:2.1));e.setAttribute('fill',sel?'#ffc928':hit&&origin&&mode!=='network'?(mode==='time'?(reached.get(id)<60?'#1e5e78':reached.get(id)<120?'#408aa1':'#83acb5'):'#1d637d'):'#fffdf7');e.setAttribute('opacity',sel?1:!hit?.22:on||w>350?.98:.55);e.setAttribute('stroke-width',sel?2.5:1);if(x<a||x>a+w||y<b||y>b+h)continue;
+for(const id of [...new Set([origin,...current.stops,...filtered])].filter(Boolean)){const e=dotes[id],on=current.stops.includes(id),ok=filtered.includes(id),sel=id===origin,hit=active(id);e.style.display=ok?'':'none';if(!ok)continue;const [x,y]=point(id);e.setAttribute('r',scale*(sel?6:on?3.6:w>350?1.4:2.1));e.setAttribute('fill',sel?'#ffc928':members[id]?.some(l=>l.status)?'#f49c48':hit&&origin&&mode!=='network'?(mode==='time'?(reached.get(id)<60?'#1e5e78':reached.get(id)<120?'#408aa1':'#83acb5'):'#1d637d'):'#fffdf7');e.setAttribute('opacity',sel?1:!hit?.22:on||w>350?.98:.55);e.setAttribute('stroke-width',sel?2.5:1);if(x<a||x>a+w||y<b||y>b+h)continue;
  if(sel||on||((w<65&&hit)||(major.has(S[id].n.toLowerCase())&&w>250&&hit))){const sx=(x-a)/scale,sy=(y-b)/scale;const size=sel?14:on?12:10,len=S[id].n.length*size*.57;
  for(const side of [1,-1]){
  const left=side>0?sx+8:sx-8-len,right=left+len;
@@ -101,15 +112,18 @@ for(const id of [...new Set([origin,...current.stops,...filtered])].filter(Boole
  used.push([left,right,sy]);add($('labels'),'text',{x:x+scale*8*side,y:y+scale*4,'text-anchor':side>0?'start':'end','font-size':scale*size,class:'map-label'},S[id].n);break}}}
 }
 function update(){
+ sync();
  if(!groups.has(current.group)&&groups.size){current=visibleLines()[0];choice.value=current.id;variant=0;flipped=false}
  for(const e of Object.values(dotes))e.style.display='none';
  $('routeLayer').append(routeEls[current.id]);const ls=visibleLines(),ids=new Set(ls.map(l=>l.id));filtered=[...new Set(ls.flatMap(l=>l.stops))];if(origin&&!filtered.includes(origin)){origin=null;$('stationSearch').value=''}reached=compute(origin,ls);for(const l of L){const g=routeEls[l.id];g.style.display=ids.has(l.id)?'':'none';g.style.opacity=l===current?1:origin&&mode!=='network'&&!l.stops.some(active)?.13:.55;
- for(const path of g.children){path.setAttribute('stroke-width',l===current?3.8:1.45);path.setAttribute('stroke',l===current?l.c:l.group==='today'?'#56798e':l.c)}}const count=mode==='network'||!origin?filtered.length:filtered.filter(i=>i!==origin&&active(i)).length;$('stationCount').textContent=count.toLocaleString();$('stationLabel').textContent=origin&&mode!=='network'?(mode==='direct'?'Direct destinations':'Within time limit'):'Mapped stations';$('lineCount').textContent=ls.length;$('analysisNote').textContent=mode==='network'?'Select a mapped station to examine its links.':!origin?'Choose an origin station to calculate reachability.':mode==='direct'?'Only destinations on a single mapped service pattern. Historical and untimed routes are excluded.':'Estimated running time + 8 min per interchange. No waiting or live timetable; historical and untimed routes excluded.';
+ for(const path of g.children){path.setAttribute('stroke-width',l===current?3.8:1.45);path.setAttribute('stroke',l.status||l===current?l.c:l.group==='today'?'#56798e':l.c)}}const count=mode==='network'||!origin?filtered.length:filtered.filter(i=>i!==origin&&active(i)).length;$('stationCount').textContent=count.toLocaleString();$('stationLabel').textContent=origin&&mode!=='network'?(mode==='direct'?'Direct destinations':'Within time limit'):'Mapped stations';$('lineCount').textContent=ls.length;$('analysisNote').textContent=mode==='network'?'Select a mapped station to examine its links.':!origin?'Choose an origin station to calculate reachability.':mode==='direct'?'Only destinations on a single mapped service pattern. Historical and untimed routes are excluded.':'Estimated running time + 8 min per interchange. No waiting or live timetable; historical and untimed routes excluded.';
  $('mapLegend').textContent=mode==='time'?'Dark → light: shorter → longer estimated journey':mode==='direct'?'Blue dots: directly reachable · pale: other stops':'Solid: published / existing · dashed: concepts · dotted: RFN4';
  $('timeControl').hidden=mode!=='time';if(origin){const routes=(members[origin]||[]).filter(l=>ids.has(l.id));$('originInfo').replaceChildren();const k=document.createElement('span');k.className='kicker';k.textContent='ORIGIN STATION';const h=document.createElement('h3');h.textContent=S[origin].n;const p=document.createElement('p');p.textContent=routes.map(l=>l.n).join(' · ');$('originInfo').append(k,h,p)}else{$('originInfo').innerHTML='<span class="kicker">SELECT A STATION</span><h3>Choose your starting point</h3><p>Search or select a stop.</p>'}
  if(origin&&mode!=='network'){const countFor=gs=>[...compute(origin,visibleLines(new Set(gs),true),mode)].filter(([i,t])=>i!==origin&&(mode==='direct'||t<=limit)).length;$('baseCount').textContent=countFor(['today']);$('dreamCount').textContent=countFor(['today','imagine']);$('compareNote').textContent='Existing → existing + imagined '+(mode==='direct'?'direct destinations':'destinations in '+fmt(limit));}else{$('baseCount').textContent='—';$('dreamCount').textContent='—';$('compareNote').textContent='Select an origin and Direct or Travel time.'}drawStrip();paintStations();shown=30;renderRows();renderRoutes()
 }
 function selectStation(id,center){
+ const project=members[id].find(l=>l.status);
+ if(project){origin=null;input.value='';choose(project);$('analysisNote').textContent=project.agency+' · approximate locations. No passenger services modelled.';return}
  if(!current.stops.includes(id)){current=members[id].find(l=>groups.has(l.group));choice.value=current.id;flipped=false;variant=0}
  const seq=sequences();if(!seq[variant].includes(id))variant=Math.max(0,seq.findIndex(s=>s.includes(id)));
  origin=id;$('stationSearch').value=S[id].n;$('searchResults').hidden=true;if(mode==='network'){mode='direct';document.querySelectorAll('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.mode===mode)))}if(center&&mapMode){const [x,y]=point(id);const isKL=S[id].p[0]>2.65&&S[id].p[0]<3.38&&S[id].p[1]>101.25&&S[id].p[1]<101.95;const k=isKL?90:280;view={x:x-k/2,y:y-k/2,w:k,h:k};setView()}update();if(center)reveal()}
@@ -118,7 +132,53 @@ const input=$('stationSearch'),results=$('searchResults');function search(){cons
 function directoryIds(){const q=$('filter').value.toLowerCase().trim();let ids=filtered.filter(i=>S[i].n.toLowerCase().includes(q));let ls=new Set(visibleLines().map(l=>l.id));const n=i=>members[i].filter(l=>ls.has(l.id)).length;const sort=$('sort').value;ids.sort((a,b)=>sort==='connections'?n(b)-n(a)||S[a].n.localeCompare(S[b].n):sort==='time'?(reached.get(a)??Infinity)-(reached.get(b)??Infinity)||S[a].n.localeCompare(S[b].n):S[a].n.localeCompare(S[b].n));return ids}
 function renderRows(){const ids=directoryIds();$('resultsTitle').textContent=ids.length+' matching mapped stations · '+Math.min(shown,ids.length)+' shown';const body=$('rows');body.replaceChildren();const ls=new Set(visibleLines().map(l=>l.id));for(const id of ids.slice(0,shown)){const row=document.createElement('tr'),name=document.createElement('td'),routes=document.createElement('td'),status=document.createElement('td'),action=document.createElement('td');name.textContent=S[id].n;const chips=document.createElement('div');chips.className='route-chips';for(const l of members[id].filter(l=>ls.has(l.id))){const chip=document.createElement('span'),dot=document.createElement('i');chip.className='chip';dot.className='route-dot';dot.style.background=l.c;chip.append(dot,document.createTextNode(l.n));chips.append(chip)}routes.append(chips);status.textContent=id===origin?'Origin':origin&&mode!=='network'?(active(id)?(mode==='direct'?'Direct':fmt(reached.get(id))):'Not reached'):'—';const b=document.createElement('button');b.textContent='Explore';b.onclick=()=>{selectStation(id,true);$('explore').scrollIntoView({behavior:'smooth'})};action.append(b);row.append(name,routes,status,action);body.append(row)}$('more').hidden=shown>=ids.length}
 $('filter').oninput=()=>{shown=30;renderRows()};$('sort').onchange=()=>{shown=30;renderRows()};$('more').onclick=()=>{shown+=50;renderRows()};$('download').onclick=()=>{const ls=new Set(visibleLines().map(l=>l.id));const q=x=>'"'+String(x).replaceAll('"','""')+'"';const csv=[['Station','Latitude','Longitude','Visible routes','Estimated minutes'].map(q).join(','),...directoryIds().map(i=>[S[i].n,...S[i].p,members[i].filter(l=>ls.has(l.id)).map(l=>l.n).join('; '),reached.get(i)??''].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mind-the-train-atlas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-function renderRoutes(){const parent=$('routeIndex');parent.replaceChildren();for(const l of L){const card=document.createElement('article');card.className='route-card';const sw=document.createElement('i');sw.className='swatch';sw.style.background=l.c;const txt=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=l.n;sm.textContent=l.stops.length+' stops · '+({today:'Published / existing',feeder:'BRT',plan:'Historical proposal',imagine:'Concept'}[l.group]);txt.append(b,sm);if(l.link){const a=document.createElement('a');a.href=l.link.startsWith('../')?l.link.slice(3):l.link;a.textContent='Route details ↗';a.style.fontSize='11px';txt.append(a)}card.title=l.note||l.source;const toggle=document.createElement('button');toggle.textContent=l===current?'Selected':'View';toggle.setAttribute('aria-pressed',String(l===current));toggle.onclick=()=>{choose(l,origin);$('explore').scrollIntoView()};card.append(sw,txt,toggle);parent.append(card)}}
-$('showPlan').onclick=()=>{groups.add('plan');document.querySelector('[data-group="plan"]').checked=true;choose(byId.ecrl1);switchView(true);fit('west');update();$('explore').scrollIntoView({behavior:'smooth'})};
+function renderRoutes(){const parent=$('routeIndex');parent.replaceChildren();for(const l of visibleLines()){const card=document.createElement('article');card.className='route-card';const sw=document.createElement('i');sw.className='swatch';sw.style.background=l.c;const txt=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=l.n;sm.textContent=l.stops.length+' stops · '+(l.status||{today:'Published / existing',feeder:'BRT',plan:'Historical proposal',imagine:'Concept'}[l.group]);txt.append(b,sm);if(l.link){const a=document.createElement('a');a.href=l.link.startsWith('../')?l.link.slice(3):l.link;a.textContent='Route details ↗';a.style.fontSize='11px';txt.append(a)}card.title=l.note||l.source;const toggle=document.createElement('button');toggle.textContent=l===current?'Selected':'View';toggle.setAttribute('aria-pressed',String(l===current));toggle.onclick=()=>{choose(l,origin);$('explore').scrollIntoView()};card.append(sw,txt,toggle);parent.append(card)}}
+const sceneButtons=[...document.querySelectorAll('[data-scene]')];
+function viewMode(kind){
+ const diagram=kind==='schematic';
+ $('kv').hidden=!diagram;$('legacy').hidden=diagram;
+ for(const id of ['schematic','national','lineView'])$(id).setAttribute('aria-pressed',id===kind);
+ if(!diagram)switchView(kind==='national');
+ sync();
+}
+function sync(){
+ for(const b of sceneButtons)b.setAttribute('aria-pressed',groups.has(b.dataset.scene));
+ $('projects').hidden=!groups.has('today');
+ const labels=[];
+ if(groups.has('today'))labels.push('Published network · orange dashes show works and planned stops, excluded from routing');
+ if(groups.has('plan'))labels.push('RFN4 · historical government proposals, 2020');
+ if(groups.has('imagine'))labels.push('Alif’s concepts · simulated');
+ if(groups.has('feeder'))labels.push('Sunway BRT');
+ $('caption').textContent=$('kv').hidden?labels.join(' / '):'Klang Valley · schematic. Choose Malaysia map for national projects, including Penang and Johor.';
+ for(const g of choice.children)g.hidden=!groups.has(g.firstElementChild?byId[g.firstElementChild.value].group:'');
+ $('jump').replaceChildren(new Option('Jump to a line…',''));
+ for(const l of [...L].sort((a,b)=>Number(!!b.status)-Number(!!a.status)))if(groups.has(l.group))$('jump').append(new Option(l.n,l.id));
+}
+function preset(group,kind='national',id){
+ groups.clear();groups.add(group);excluded.clear();isolated.value=null;
+ document.querySelectorAll('[data-group]').forEach(e=>e.checked=groups.has(e.dataset.group));
+ origin=null;input.value='';mode='network';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ choose(byId[id]||L.find(l=>l.group===group));viewMode(kind);
+ if(id&&kind==='national')$('mapLegend').textContent=current.status?current.status+' · indicative locations':current.agency;
+ if(!id&&kind==='national')fit(group==='plan'?'west':'my');
+}
+function openRoute(id,station){
+ const l=byId[id];preset(l.group,l.status?'national':'lineView',id);
+ if(station)selectStation(station,true);
+ $('topAtlas').scrollIntoView();
+}
+sceneButtons.forEach(b=>b.onclick=()=>preset(b.dataset.scene));
+$('national').onclick=()=>{viewMode('national');fit('my')};
+$('lineView').onclick=()=>viewMode('lineView');
+$('schematic').onclick=()=>preset('today','schematic','RapidKL-KGL');
+$('jump').onchange=e=>{if(e.target.value)openRoute(e.target.value)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openRoute(b.dataset.go));
+$('showPlan').onclick=()=>{preset('plan');$('topAtlas').scrollIntoView()};
+$('asOf').textContent='As of '+(january?'01/01/2027':'31/12/2026');
+$('status').textContent=january?'Pasir Gudang branch temporarily suspended from 01/01/2027':'Pasir Gudang branch scheduled to pause on 01/01/2027';
+for(const [el,id] of [['southPic','south'],['eastPic','KTMB-SH'],['ertPic','KTMB-ERT']])photo($(el),id);
+setupDiagram(data,openRoute);
+sync();
 $('loadState').textContent='Snapshot';choose(current);
 })();

@@ -1,0 +1,36 @@
+#topAtlas,#kv,#lineNews{margin:18px 4vw}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:9px}
+.bar:first-child p{margin:0 auto 0 0}
+#topAtlas button,#kv button,.bar select,#lineNews button{padding:7px 11px;font-size:14px}
+.bar select{max-width:100%;min-width:0}
+#topAtlas [aria-pressed=true],#reader [aria-pressed=true]{background:#183745;color:white}
+#scenes button[aria-pressed=true]{background:#ffcd32;color:#152c39}
+#caption,#kvFoot,#kvInfo,.journal p{font-size:14px;margin:6px 0}
+.canvas{position:relative;border:1px solid #cccabb;background:white;overflow:hidden;border-radius:9px}
+#diagram{display:block;width:100%;height:72svh;min-height:420px;touch-action:none;cursor:grab;user-select:none}
+#diagram .node{cursor:pointer}
+#diagram text{font:11px Arial,sans-serif;fill:#344250;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+#diagram .major text{font:bold 12px Arial,sans-serif;fill:#132735}
+#diagram .dim{opacity:.21}
+#diagram .chosen .dot,#diagram .node:hover .dot{fill:#ffce38;stroke:#132735;r:8}
+#diagram .chosen text{font-weight:bold;stroke:#ffe792}
+#diagram.far .node:not(.major,.chosen) text{display:none}
+#reader,#tools{position:absolute;top:14px}
+#reader{left:14px;background:#fffffff5;border:1px solid #d7d7d2;box-shadow:0 5px 16px #16333b17;border-radius:8px;padding:13px;width:min(295px,75%)}
+#reader strong{font: bold 23px Georgia,serif}
+#tools{right:12px;display:grid;gap:4px}
+#tools button{font-size:21px;width:42px}
+#clearKV{float:right}
+#duration{width:100%;accent-color:#183745}
+#badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-height:84px;overflow:auto}
+#badges button,#badges span{font-size:12px;padding:4px}
+#kvFind{min-width:0;max-width:100%}
+#trainPic,.journal article>div{font-size:12px;margin-bottom:8px}
+#trainPic img,.journal img{display:block;width:100%;height:155px;object-fit:cover;border-radius:6px}
+#trainPic img{height:100px}
+.journal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.journal article{padding:14px;background:white;border:1px solid var(--line);border-radius:8px}
+#legacy .switch{display:none}
+#legacy .chooser{display:flex}
+#legacy .chooser select{max-width:100%}
+@media(max-width:720px){.journal{grid-template-columns:1fr}#reader{position:relative;inset:auto;width:100%;border:0;border-top:1px solid #ddd}#diagram{height:52svh;min-height:320px}#topAtlas button,#kv button,.bar select{font-size:12px;padding:7px}#scenes button{flex:1}#jump{width:100%}#tools button{font-size:20px}}
