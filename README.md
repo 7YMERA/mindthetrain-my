@@ -209,6 +209,14 @@ An independent flat map with published GTFS rail service patterns, station searc
 
 The atlas datasets are dated snapshots, not live schedules. `atlas/build-data.py` regenerates `atlas/network.json` from the bundled GTFS snapshots and existing concept coordinates. See the Data & methodology section for assumptions, coverage and attribution.
 
+## Instagram and editorial goal
+
+I want to create Instagram posts for every project I build. For Mind the Train, turn each route, working demo or transport question into a focused story. The first [blog explainer](blog.html) covers ECRL, ETS, KTM, LRT and MRT. The [community list](wishlist.html#ideas) collects reader suggestions separately from service facts.
+
+Follow the [KakiLima Instagram guidelines](https://github.com/7YMERA/kakilima-my/blob/main/docs/instagram/GUIDELINES.md). Reuse this project's train models, Atlas diagrams, typography, palette and footage. Credit creators and cite operators. Date timetables, mark simulations and separate operational lines from proposals.
+
+Each carousel needs a cover, one clear story, then references, a link to the relevant page and a full Mind the Train closing card. Save the 1080 × 1350 slides, motion clips, GIF previews, contact sheet, caption, alt text and sources under `instagram-post-stories/<slug>/`, with review notes under `docs/instagram/`. Check readability, privacy, attribution and links before posting.
+
 ## Run it
 
 ```
