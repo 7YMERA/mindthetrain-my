@@ -1,5 +1,7 @@
 # KTM Selat handoff
 
+**1 January 2027 · [Publishing workflow and domain decisions](PUBLISHING-NOTES.md)** — Next agent, review both sites, update the linked notes and recommend a practical workflow for Alif.
+
 Updated 23 December 2026. Covers the whole discussion from first note to first 3D build, for the builder agent taking over. The sister project is LRT Laluan Ipoh (earlier called LRT Ipoh): https://github.com/7YMERA/lrtlaluanipoh-my
 
 
