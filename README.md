@@ -136,7 +136,7 @@ Every line on one site. The front page began as a drawn platform and became a 3D
 | **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `592b81e` |
 | **3.19** | 27 Dec | **All 19 KBK stations.** The last eight are in 3D: Kuching's golden roof, Sarikei's giant pineapple, Miri's oil well, Sibu's express boats and more, each with its own announcement. The wishlist and the studies page get icons of their own. | `49f5011` |
 | **3.20** | 28 Dec | **A warning sign for a logo.** The train is the exclamation mark on a yellow and black road sign. It replaces the old logos on every page and at the end of the trailer. | `d848289` |
-| **3.21** | 2 Jan | **The Rail Atlas and stories.** Every line in Malaysia on one map, with how far you can get from any station, real ETS and ECRL departures and small trains that follow the timetable. Three stories come with live maps, and ideas from readers have a home. | this one |
+| **3.21** | 2 Jan | **The Rail Atlas and stories.** Every line in Malaysia on one map, with how far you can get from any station, real ETS and ECRL departures and small trains that follow the timetable. Three stories come with live maps, and ideas from readers have a home. | `37cc958` |
 
 Tried and dropped along the way (still in git history): the globe, the fall from orbit, the drawn platform, a scroll through the four building phases, and a hand-drawn map that lost to the real satellite one. The design sheets are on the site, under *Early concepts*.
 
