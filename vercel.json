@@ -67,11 +67,23 @@
     {
       "source": "/ipoh",
       "destination": "/ipoh.html"
+    },
+    {
+      "source": "/atlas",
+      "destination": "/atlas.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/:story(last-train|pasir-gudang|train-names)",
+      "destination": "/blog/:story.html"
     }
   ],
   "headers": [
     {
-      "source": "/(.*)\\.(glb|webp|mp3|png|jpg|woff2)",
+      "source": "/(.*)\\.(glb|json|webp|mp3|png|jpg|woff2)",
       "headers": [
         {
           "key": "Cache-Control",

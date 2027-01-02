@@ -1,5 +1,7 @@
 # KTM Selat handoff
 
+**2 January 2027 · Rail Atlas and stories.** Rebuilt from the first version in PR #1. `atlas/source/build.mjs` makes the one data file the page loads. Sources and dates: ETS and Shuttle Selatan from KTMB's PDFs of 1 January 2027, Shuttle Timuran and ERT from KTMB's tables, ECRL from JomTransit on 23 December 2026 (stops in between on trains to Gombak are estimates), city trains from a 2026 GTFS copy. Journey times count riding, plus 8 minutes for a city change or 30 onto a long-distance train. Five misplaced east coast stops are put between their neighbours. Still to check: Rapid KL's own page for the last LRT from Gombak (23:35 and 23:17 come from other sites), and the ECRL's own timetable. [How stories get published](PUBLISHING-NOTES.md).
+
 Updated 23 December 2026. Covers the whole discussion from first note to first 3D build, for the builder agent taking over. The sister project is LRT Laluan Ipoh (earlier called LRT Ipoh): https://github.com/7YMERA/lrtlaluanipoh-my
 
 

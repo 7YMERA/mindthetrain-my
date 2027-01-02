@@ -66,7 +66,7 @@ The idea is still the same. Almost everything else has been rebuilt since.
 
 ## Version history
 
-**Current version: 3.20.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
+**Current version: 3.21.** The old versions below were started up again from git and recorded, so you can watch them move. The first number changes when the site changes character. The second goes up for a major overhaul or a notable new feature. Small fixes don't get a number. To see a version's changes, run `git show <commit>`.
 
 ### Early versions (1.x): KTM Selat, station by station
 
@@ -136,6 +136,7 @@ Every line on one site. The front page began as a drawn platform and became a 3D
 | **3.18** | 27 Dec | **All the way to Sandakan.** KBK gets an east line. Change trains at Tenom, like at Gemas, for Tawau, Lahad Datu and Sandakan, with a branch to Semporna. Nine new stations in 3D, from giant cocoa pods to boat sails. | `592b81e` |
 | **3.19** | 27 Dec | **All 19 KBK stations.** The last eight are in 3D: Kuching's golden roof, Sarikei's giant pineapple, Miri's oil well, Sibu's express boats and more, each with its own announcement. The wishlist and the studies page get icons of their own. | `49f5011` |
 | **3.20** | 28 Dec | **A warning sign for a logo.** The train is the exclamation mark on a yellow and black road sign. It replaces the old logos on every page and at the end of the trailer. | `d848289` |
+| **3.21** | 2 Jan | **The Rail Atlas and stories.** Every line in Malaysia on one map, with how far you can get from any station, real ETS and ECRL departures and small trains that follow the timetable. Three stories come with live maps, and ideas from readers have a home. | this one |
 
 Tried and dropped along the way (still in git history): the globe, the fall from orbit, the drawn platform, a scroll through the four building phases, and a hand-drawn map that lost to the real satellite one. The design sheets are on the site, under *Early concepts*.
 
@@ -202,6 +203,20 @@ Putrajaya built a monorail bridge and never ran a train on it. Our version is sh
 One satellite map with each new line marked as an official plan, something people are asking for, or our idea. Every request has a source. LRT Bangi–Semenyih has one station in 3D.
 
 ---
+
+## Rail Atlas and stories
+
+`atlas.html` is one map of every line in Malaysia: running today, on the way, in the 2020 national plan, and ours. Pick a station to see how far you can get, the next long-distance trains, and how a trip changes with our lines. `atlas/map.js` draws it, and the stories in `blog/` use the same map.
+
+`node atlas/source/build.mjs` makes `atlas/atlas.json` from the files in `atlas/source/`. When KTMB changes its ETS timetable, download both PDFs and run `python3 atlas/source/ets.py south.pdf north.pdf` first. The small moving trains follow the timetable, not live tracking.
+
+## Instagram and editorial goal
+
+I want to create Instagram posts for every project I build. For Mind the Train, turn each route, working demo or transport question into a focused story. The [stories](blog.html) come first, and each one can become a post. Reader ideas are kept [on the same page](blog.html#ideas), apart from service facts.
+
+Follow the [KakiLima Instagram guidelines](https://github.com/7YMERA/kakilima-my/blob/main/docs/instagram/GUIDELINES.md). Reuse this project's train models, Atlas diagrams, typography, palette and footage. Credit creators and cite operators. Date timetables, mark simulations and separate operational lines from proposals.
+
+Each carousel needs a cover, one clear story, then references, a link to the relevant page and a full Mind the Train closing card. Save the 1080 × 1350 slides, motion clips, GIF previews, contact sheet, caption, alt text and sources under `instagram-post-stories/<slug>/`, with review notes under `docs/instagram/`. Check readability, privacy, attribution and links before posting.
 
 ## Run it
 

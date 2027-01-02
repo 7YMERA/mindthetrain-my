@@ -1,0 +1,35 @@
+                                    JADUAL WAKTU PERKHIDMATAN SHUTTLE SELATAN MULAI 1 JANUARI 2027
+                                                                    JADUAL WAKTU TREN SHUTTLE DARI PALOH KE JB SENTRAL
+BIL TRIP                        1                               2                       3                       4                       5                       6                       7                       8
+                              8001                         8011                        8017                    8025                    8029                    8035                    8039                    8043
+NOMBOR TREN
+                       TIBA         BERTOLAK       TIBA             BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK
+PALOH                                  3:30                           5:30                    7:00                    9:10                    11:25                   15:00                   16:35                   17:35
+KLUANG                 3:55            3:56        5:55               5:56     7:25           7:26     9:35           9:36     11:50          11:51    15:25          15:26    17:00          17:01    18:00          18:01
+RENGGAM                4:17            4:18        6:17               6:18     7:47           7:48     9:57           9:58     12:12          12:13    15:53          15:54    17:22          17:23    18:22          18:23
+LAYANG-LAYANG          4:31            4:32        6:31               6:32     8:01           8:11     10:11          10:12    12:26          12:27    16:07          16:08    17:36          17:37    18:36          18:37
+KULAI                  4:55            4:56        6:55               6:56     8:34           8:35     10:35          10:36    12:50          12:51    16:31          16:32    18:00          18:01    19:00          19:01
+KEMPAS BARU            5:21            5:22        7:21               7:22     9:00           9:01     11:01          11:02    13:16          13:17    16:57          16:58    18:26          18:27    19:26          19:27
+JB SENTRAL             5:37                        7:37                        9:16                    11:17                   13:32                   17:13                   18:42                   19:42
+
+
+                                                                    JADUAL WAKTU TREN SHUTTLE DARI JB SENTRAL KE PALOH
+BIL TRIP                        1                               2                       3                       4                       5                       6                       7                       8
+                              8004                         8014                        8020                    8028                    8032                    8038                    8042                    8046
+NOMBOR TREN
+                       TIBA         BERTOLAK       TIBA             BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK   TIBA         BERTOLAK
+JB SENTRAL                             6:20                          8:50                     10:10                   11:50                   14:00                   18:05                   19:10                   20:35
+KEMPAS BARU            6:36            6:37       9:06               9:07      10:26          10:27    12:06          12:07    14:16          14:17    18:21          18:22    19:26          19:27    20:51          20:52
+KULAI                  7:02            7:03       9:32               9:33      10:52          10:53    12:32          12:33    14:42          14:43    18:47          18:48    19:52          19:53    21:17          21:25
+LAYANG-LAYANG          7:26            7:27       9:56               9:57      11:16          11:17    12:56          12:57    15:06          15:07    19:11          19:12    20:16          20:17    21:48          21:49
+RENGGAM                7:40            7:41       10:10              10:11     11:30          11:31    13:10          13:11    15:20          15:21    19:25          19:26    20:30          20:31    22:02          22:03
+KLUANG                 8:10            8:11       10:32              10:33     11:52          11:53    13:32          13:33    15:42          15:43    19:52          19:53    20:52          20:53    22:24          22:25
+PALOH                  8:36                       10:58                        12:18                   13:58                   16:08                   20:18                   21:18                   22:50
+
+Petunjuk / Legend
+
+
+
+                    Stesen Bermula /           Origin Station
+                    Stesen Akhir /             End Station
+
